@@ -60,5 +60,6 @@ export const TUNING = {
     cloudMinCusps: 3,
     otherMaxCusps: 5,
     tieRatio: 0.15,
+    parallelogramPrior: 0.75,
   },
 } as const;

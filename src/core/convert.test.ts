@@ -126,6 +126,15 @@ test("near-square becomes square, an ellipse a circle", () => {
   expect(diagram.shapes[1]!.kind).toBe("ellipse");
 });
 
+test("the square option forces a square and a circle", () => {
+  const ink = { strokes: [box(100, 100, 200, 100), ellipse(500, 200, 100, 50)] };
+  const { diagram } = convertInk(emptyDiagram(), ink, { newId: counter(), square: true });
+  expect(diagram.shapes.map((s) => [s.kind, s.w, s.h])).toEqual([
+    ["rectangle", 150, 150],
+    ["ellipse", 150, 150],
+  ]);
+});
+
 test("shapes snap to the grid with a minimum size", () => {
   const { diagram } = run({ strokes: [box(103, 97, 187, 83)] });
   const s = diagram.shapes[0]!;

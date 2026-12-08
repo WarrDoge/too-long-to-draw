@@ -67,6 +67,33 @@ for (const kind of SHAPE_KINDS) {
   });
 }
 
+test("a sloppy, slightly leaning box is a rectangle, not a parallelogram", () => {
+  const rng = mulberry32(77);
+  const jit = () => (rng() + rng() + rng() - 1.5) * 2 * 0.03;
+  let hits = 0;
+  for (let i = 0; i < SAMPLES; i++) {
+    const w = 80 + rng() * 140;
+    const h = 80 + rng() * 140;
+    const s = Math.sqrt(w * h);
+    const lean = 0.06 * w;
+    const corners = [
+      [lean, 0],
+      [w, 0],
+      [w - lean, h],
+      [0, h],
+    ].map(([x, y]) => ({ x: 300 + x! + jit() * s, y: 300 + y! + jit() * s }));
+    const stroke = [...corners, corners[0]!].flatMap((a, k, all) => {
+      const b = all[k + 1] ?? a;
+      return Array.from({ length: 20 }, (_, t) => ({
+        x: a.x + ((b.x - a.x) * t) / 20,
+        y: a.y + ((b.y - a.y) * t) / 20,
+      }));
+    });
+    if (top([stroke]) === "rectangle") hits++;
+  }
+  expect(hits / SAMPLES).toBeGreaterThanOrEqual(0.9);
+});
+
 test("fixtures line: one plain line", () => {
   for (const { name, ink } of fixtures("line")) {
     const { shapes, lines } = clusterInk(ink);

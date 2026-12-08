@@ -68,6 +68,11 @@ addEventListener("keydown", (e) => {
     tabCycle.value = null;
   const key = e.key.toLowerCase();
   const ctrl = e.ctrlKey || e.metaKey;
+  if ((key === "enter" || key === " ") && mode.value === "draw") {
+    e.preventDefault();
+    convertDrawing(ctrl);
+    return;
+  }
   if (ctrl) {
     if (key === "z") (e.shiftKey ? redo : undo)();
     else if (key === "y") redo();
@@ -85,7 +90,6 @@ addEventListener("keydown", (e) => {
   if (key === "delete" || key === "backspace") deleteSelection();
   else if (key === "d") toggleDrawMode();
   else if (key === "v") mode.value = "select";
-  else if (key === "enter" && mode.value === "draw") convertDrawing();
   else if (key === "tab") {
     e.preventDefault();
     cycleConversion();

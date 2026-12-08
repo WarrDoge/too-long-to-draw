@@ -57,9 +57,9 @@ export function discardInk() {
 
 export const copyInk = () => navigator.clipboard.writeText(JSON.stringify(ink.value));
 
-export function convertDrawing() {
+export function convertDrawing(square = false) {
   if (!ink.value.strokes.length) return;
-  const r = convertInk(diagram.value, ink.value, { newId, scale: 1 / zoom.value });
+  const r = convertInk(diagram.value, ink.value, { newId, scale: 1 / zoom.value, square });
   commit(r.diagram, { strokes: [] });
   if (r.last)
     tabCycle.value = { shapeId: r.last.shapeId, ranked: r.last.ranked.slice(0, 3), index: 0 };

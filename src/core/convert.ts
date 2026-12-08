@@ -36,10 +36,10 @@ function alignShift(mine: number[], others: number[], tol: number): number {
   return best;
 }
 
-function fit(raw: Rect, others: Shape[], scale: number): Rect {
+function fit(raw: Rect, others: Shape[], scale: number, square: boolean): Rect {
   let { w, h } = raw;
   let { x, y } = raw;
-  if (Math.abs(w - h) / Math.max(w, h, 1e-6) < V.squareRatio) {
+  if (square || Math.abs(w - h) / Math.max(w, h, 1e-6) < V.squareRatio) {
     const side = (w + h) / 2;
     x += (w - side) / 2;
     y += (h - side) / 2;
@@ -103,7 +103,7 @@ function end(d: Diagram, raw: Point, free: Point, arrow: boolean, tol: number): 
 export function convertInk(
   diagram: Diagram,
   ink: Ink,
-  opts: { newId: () => Id; scale?: number },
+  opts: { newId: () => Id; scale?: number; square?: boolean },
 ): { diagram: Diagram; last?: { shapeId: Id; ranked: ShapeKind[] } } {
   const scale = opts.scale ?? 1;
   const { shapes, lines } = clusterInk(ink, scale);
@@ -112,7 +112,7 @@ export function convertInk(
   let last: { at: number; shapeId: Id; ranked: ShapeKind[] } | undefined;
   for (const cluster of shapes) {
     const ranked = recognize(cluster, scale).map((r) => r.kind);
-    const rect = fit(bounds(cluster.points), d.shapes, scale);
+    const rect = fit(bounds(cluster.points), d.shapes, scale, opts.square ?? false);
     const id = opts.newId();
     d = addShape(d, {
       id,

@@ -48,6 +48,20 @@ test("rectangle sketch converts to one rectangle", async () => {
   expect(await shapes(page).count()).toBe(1);
 }, 30_000);
 
+test("Space converts without clicking the focused toolbar button; Ctrl makes a square", async () => {
+  const { page } = await fresh();
+  await page.getByRole("button", { name: "Select" }).click();
+  await draw(page);
+  await drawRect(page);
+  await page.keyboard.press("Control+Space");
+  await eventually(() => shapes(page, "rectangle").count(), 1);
+  const box = await shapes(page).locator("path").first().boundingBox();
+  expect(Math.round(box!.width)).toBe(Math.round(box!.height));
+  await drawRect(page, 500, 400);
+  await page.keyboard.press("Space");
+  await eventually(() => shapes(page, "rectangle").count(), 2);
+}, 30_000);
+
 test("ellipse sketch converts to ellipse", async () => {
   const { page } = await fresh();
   await draw(page);

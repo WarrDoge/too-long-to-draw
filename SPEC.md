@@ -1,7 +1,7 @@
 # too-long-to-draw — Specification
 
 A local, single-user diagram editor in the spirit of draw.io, built for architecture diagrams.
-Its distinguishing feature is **draw mode**: sketch a diagram freehand, press Enter, and every
+Its distinguishing feature is **draw mode**: sketch a diagram freehand, press Space, and every
 sketch is replaced by the closest clean shape or connector.
 
 ## 1. Toolchain and scripts
@@ -196,16 +196,17 @@ double-click never leaves ink behind.
 | Key    | Action                                                        |
 |--------|---------------------------------------------------------------|
 | `D`    | Toggle draw mode (also a toolbar button)                      |
-| Enter  | Convert all unconverted ink                                   |
-| Tab    | Right after Enter: cycle the most recently drawn shape of that conversion through its 2nd/3rd best matches |
+| Space or Enter | Convert all unconverted ink                           |
+| Ctrl+Space or Ctrl+Enter | Convert, and give every shape of this conversion equal width and height (square, circle) |
+| Tab    | Right after a conversion: cycle the most recently drawn shape of that conversion through its 2nd/3rd best matches |
 | Esc    | Discard unconverted ink                                       |
 | `V`    | Return to select mode                                         |
 | Ctrl+Z | After a conversion: restore the original ink                  |
 | Ctrl+Shift+E | Copy the unconverted ink to the clipboard as `Ink` JSON (fixture format) |
 
-"Right after Enter" lasts until the next edit or key other than Tab. Tab steps change the
-conversion in place and push no undo entry, so Ctrl+Z still restores the original ink. Tab and
-Ctrl+S call `preventDefault`.
+"Right after a conversion" lasts until the next edit or key other than Tab. Tab steps change the
+conversion in place and push no undo entry, so Ctrl+Z still restores the original ink. Space,
+Enter, Tab and Ctrl+S call `preventDefault`.
 
 ### Conversion pipeline (pure functions in `src/core`, called directly by the editor)
 
@@ -223,6 +224,8 @@ Ctrl+S call `preventDefault`.
    - Tiebreaker: `$P` point-cloud matching against templates synthesized in code from ideal shapes
      with jitter, varied start points and stroke orders. The jitter comes from a seeded PRNG, so
      recognition is deterministic.
+   - Prior: the parallelogram score is scaled down (`parallelogramPrior`), because a sloppy box
+     looks like a mild parallelogram and boxes are far more common. Tab still reaches it.
    - All thresholds live in one exported `TUNING` const object.
    - The recognizer always returns a ranked list; the top match is applied (a scribble becomes the
      closest shape), and the next two feed Tab cycling.

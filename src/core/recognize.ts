@@ -250,6 +250,8 @@ export function recognize(
       (kind === "cloud" ? cusps < R.cloudMinCusps : cusps >= R.otherMaxCusps)
     )
       score *= R.vetoPenalty;
+    // A sloppy box looks like a mild parallelogram, and boxes are far more common.
+    if (kind === "parallelogram") score *= R.parallelogramPrior;
     return { kind, score };
   }).sort((a, b) => b.score - a.score);
 
